@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>~*~ WORKFLOW ROASTER 3000 ~*~</title>
+<meta name="description" content="Paste your n8n workflow. Get roasted. Learn something.">
+<style>
+  /* ============ CONFIG LIVES IN THE SCRIPT AT THE BOTTOM ============ */
+  :root {
+    --lime: #39ff14;
+    --hotpink: #ff2bd6;
+    --cyan: #00ffff;
+    --yellow: #ffff00;
+    --flame1: #ffea00;
+    --flame2: #ff7b00;
+    --flame3: #ff1e00;
+    --panel: #c0c0c0;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    color: #ffffff;
+    background-color: #000010;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 80px 120px, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 150px 60px, #ffffaa 50%, transparent 51%),
+      radial-gradient(1px 1px at 200px 180px, #aaf 50%, transparent 51%),
+      radial-gradient(1px 1px at 40px 200px, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 120px 10px, #fff 50%, transparent 51%);
+    background-size: 240px 240px;
+    cursor: crosshair;
+  }
+  a { color: var(--cyan); }
+  a:visited { color: var(--hotpink); }
+
+  .wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 10px; box-sizing: border-box; }
+
+  /* top marquee */
+  .marquee {
+    overflow: hidden; white-space: nowrap;
+    background: #000080; border: 2px ridge var(--yellow);
+    font-family: "Courier New", monospace; color: var(--yellow);
+    padding: 4px 0; font-size: 14px;
+  }
+  .marquee span { display: inline-block; padding-left: 100%; animation: scroll 22s linear infinite; }
+  @keyframes scroll { to { transform: translateX(-100%); } }
+
+  /* title */
+  .title {
+    text-align: center; margin: 18px 0 4px;
+    font-family: "Impact", "Arial Black", sans-serif;
+    font-size: clamp(34px, 8vw, 64px); letter-spacing: 2px; line-height: 1;
+    background: linear-gradient(to top, var(--flame3), var(--flame2) 45%, var(--flame1) 80%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(3px 3px 0 #550000);
+    animation: flicker 1.8s infinite alternate;
+  }
+  @keyframes flicker { 0%{filter:drop-shadow(3px 3px 0 #550000) brightness(1)} 50%{filter:drop-shadow(3px 3px 0 #550000) brightness(1.25)} 100%{filter:drop-shadow(3px 3px 0 #550000) brightness(.95)} }
+  .subtitle {
+    text-align: center; font-family: "Comic Sans MS", "Comic Sans", cursive;
+    color: var(--lime); font-size: 18px; margin: 0 0 6px;
+  }
+  .flames { text-align: center; font-size: 28px; letter-spacing: 6px; }
+
+  .rainbow {
+    height: 6px; border: 0; margin: 14px 0;
+    background: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, violet, red);
+    background-size: 200% 100%; animation: slide 3s linear infinite;
+  }
+  @keyframes slide { to { background-position: 200% 0; } }
+
+  .blink { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { visibility: hidden; } }
+
+  /* layout table, as god intended */
+  table.layout { width: 100%; border-collapse: separate; border-spacing: 8px; }
+  td.side { width: 170px; vertical-align: top; }
+  td.main { vertical-align: top; }
+
+  .box {
+    background: #000; border: 3px outset #808080; padding: 10px;
+  }
+  .box h2 {
+    margin: -10px -10px 10px; padding: 3px 8px;
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff; font: bold 14px "MS Sans Serif", Tahoma, Arial, sans-serif;
+  }
+
+  .side .box { font-family: "Comic Sans MS", cursive; font-size: 13px; }
+  .side ul { padding-left: 18px; margin: 4px 0; }
+  .side li { margin-bottom: 4px; }
+
+  .construction {
+    margin: 10px auto 0; width: 120px; height: 34px;
+    background: repeating-linear-gradient(45deg, #000 0 10px, #ffd400 10px 20px);
+    border: 2px solid #ffd400; position: relative;
+  }
+  .construction span {
+    position: absolute; inset: 7px 6px; background: #ffd400; color: #000;
+    font: bold 10px Arial, sans-serif; display: flex; align-items: center; justify-content: center;
+  }
+
+  .counter {
+    display: inline-block; background: #000; border: 2px inset #808080; padding: 2px 4px;
+    font: bold 18px "Courier New", monospace; color: var(--lime); letter-spacing: 3px;
+  }
+
+  /* the form */
+  label.big { display: block; font: bold 15px Arial, sans-serif; color: var(--yellow); margin-bottom: 6px; }
+  textarea {
+    width: 100%; box-sizing: border-box; height: 220px; resize: vertical;
+    background: #001100; color: var(--lime); border: 2px inset #808080;
+    font: 12px "Courier New", monospace; padding: 6px;
+  }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .btn95 {
+    font: bold 14px "MS Sans Serif", Tahoma, Arial, sans-serif; color: #000;
+    background: var(--panel); padding: 6px 14px; cursor: pointer;
+    border: 2px solid; border-color: #fff #404040 #404040 #fff;
+    box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  }
+  .btn95:active { border-color: #404040 #fff #fff #404040; box-shadow: inset 1px 1px 0 #808080; }
+  .btn95:disabled { color: #808080; cursor: wait; }
+  .btn-roast {
+    font: bold 20px "Impact", "Arial Black", sans-serif; letter-spacing: 1px;
+    color: var(--yellow); background: linear-gradient(#ff3b00, #a00000); padding: 8px 22px;
+    border-color: #ff9a7a #400000 #400000 #ff9a7a; text-shadow: 2px 2px 0 #000;
+  }
+  input[type=file] { color: #ccc; font: 12px Arial, sans-serif; }
+  .fine { font: 11px Arial, sans-serif; color: #aaa; margin-top: 8px; }
+  #turnstile { margin-top: 10px; }
+
+  .error {
+    margin-top: 10px; padding: 8px; background: #400; border: 2px dashed red;
+    font: bold 13px "Courier New", monospace; color: #ffb3b3; display: none;
+  }
+
+  /* loading */
+  #loading { display: none; text-align: center; padding: 20px 0; }
+  .progress { width: 80%; margin: 10px auto; height: 22px; border: 2px inset #808080; background: #fff; padding: 2px; box-sizing: border-box; }
+  .progress div { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #000080 0 12px, #fff 12px 14px); animation: load 9s ease-out forwards; }
+  @keyframes load { to { width: 96%; } }
+  #loadingMsg { font: 15px "Comic Sans MS", cursive; color: var(--cyan); min-height: 22px; }
+
+  /* result */
+  #result { display: none; }
+  .score {
+    text-align: center; font-family: "Impact", "Arial Black", sans-serif;
+    font-size: 54px; color: var(--hotpink); text-shadow: 3px 3px 0 #000, 0 0 12px var(--hotpink);
+  }
+  .score small { display: block; font: bold 13px Arial, sans-serif; color: #ccc; text-shadow: none; letter-spacing: 2px; }
+  .verdict { text-align: center; font: bold 18px "Comic Sans MS", cursive; color: var(--yellow); margin: 4px 0 12px; }
+  .roast-text { font: bold 21px/1.4 "Comic Sans MS", "Comic Sans", cursive; color: #fff; text-align: center; white-space: pre-wrap; }
+  .fix {
+    margin-top: 14px; padding: 10px; background: #002200; border: 2px solid var(--lime);
+    font: 14px/1.4 "Courier New", monospace; color: var(--lime); white-space: pre-wrap;
+  }
+  .fix b { color: var(--yellow); }
+  .stats { width: 100%; border-collapse: collapse; margin-top: 14px; font: 12px "Courier New", monospace; }
+  .stats td { border: 1px solid #444; padding: 3px 6px; }
+  .stats td:last-child { text-align: right; color: var(--cyan); }
+
+  footer { text-align: center; font: 12px "Times New Roman", serif; color: #bbb; margin: 20px 0 40px; }
+  .webring { display: inline-block; border: 2px ridge var(--hotpink); padding: 6px 12px; margin: 10px 0; background: #1a001a; }
+  .badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .badge {
+    width: 88px; height: 31px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+    font: bold 9px/1.1 Verdana, sans-serif; text-align: center; border: 1px solid #fff;
+  }
+
+  @media (max-width: 640px) {
+    td.side { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+    .marquee span { padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="marquee"><span>*** WELCOME TO THE WORKFLOW ROASTER 3000 *** PASTE YOUR n8n WORKFLOW AND PREPARE TO BE HUMBLED *** NO WORKFLOWS WERE HARMED IN THE MAKING OF THIS WEBSITE (EMOTIONALLY, MAYBE) *** SIGN MY GUESTBOOK ***</span></div>
+
+  <div class="title">WORKFLOW ROASTER 3000</div>
+  <p class="subtitle">The Information Superhighway's #1 n8n Workflow Critic</p>
+  <div class="flames" aria-hidden="true">🔥🔥🔥🔥🔥</div>
+
+  <hr class="rainbow">
+
+  <table class="layout" role="presentation">
+    <tr>
+      <td class="side">
+        <div class="box">
+          <h2>Navigation</h2>
+          <ul>
+            <li><a href="#roaster">The Roaster</a></li>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#privacy">Privacy stuff</a></li>
+            <li><a href="#guestbook">Guestbook</a></li>
+          </ul>
+        </div>
+        <br>
+        <div class="box">
+          <h2>Visitors</h2>
+          <div style="text-align:center">
+            You are visitor #<br>
+            <span class="counter" id="counter">0000000</span>
+          </div>
+        </div>
+        <br>
+        <div class="box">
+          <h2>Status</h2>
+          <div style="text-align:center"><span class="blink" style="color:var(--hotpink);font-weight:bold">NEW</span> Now with AI</div>
+          <div class="construction"><span>UNDER CONSTRUCTION</span></div>
+        </div>
+      </td>
+
+      <td class="main">
+        <div class="box" id="roaster">
+          <h2>C:\ROASTER\ROAST.EXE</h2>
+
+          <div id="formArea">
+            <label class="big" for="wfInput">Paste your workflow JSON here:</label>
+            <textarea id="wfInput" spellcheck="false" placeholder="In n8n: select all nodes (Ctrl/Cmd + A), copy (Ctrl/Cmd + C), then paste here."></textarea>
+
+            <div class="row">
+              <span style="font:13px Arial,sans-serif;color:#ccc">...or load a .json file:</span>
+              <input type="file" id="fileInput" accept=".json,application/json">
+            </div>
+
+            <div id="turnstile"></div>
+
+            <div class="row">
+              <button class="btn95 btn-roast" id="roastBtn" type="button">🔥 ROAST ME 🔥</button>
+              <button class="btn95" id="clearBtn" type="button">Clear</button>
+            </div>
+
+            <div class="fine">
+              Before anything leaves your browser, we strip pinned data, credential references, and anything that looks like an API key or token.
+            </div>
+            <div class="error" id="error" role="alert"></div>
+          </div>
+
+          <div id="loading" aria-live="polite">
+            <div style="font:bold 16px Arial,sans-serif;color:var(--yellow)">ROASTING IN PROGRESS...</div>
+            <div class="progress"><div></div></div>
+            <div id="loadingMsg"></div>
+          </div>
+
+          <div id="result" aria-live="polite">
+            <div class="score"><span id="scoreVal">0</span>/3000<small>SPAGHETTI INDEX</small></div>
+            <div class="verdict" id="verdict"></div>
+            <div class="roast-text" id="roastText"></div>
+            <div class="fix"><b>&gt; ONE REAL FIX:</b>
+<span id="fixText"></span></div>
+            <table class="stats" id="statsTable"></table>
+            <div class="row" style="justify-content:center;margin-top:16px">
+              <button class="btn95" id="copyBtn" type="button">Copy roast</button>
+              <button class="btn95" id="againBtn" type="button">Roast another</button>
+            </div>
+          </div>
+        </div>
+
+        <br>
+        <div class="box" id="how">
+          <h2>How it works</h2>
+          <p style="font:14px/1.5 Arial,sans-serif;margin:0">
+            Your workflow gets cleaned up in your browser, then sent to an n8n workflow (yes, n8n roasting n8n) where an AI agent
+            looks at what you built and tells you about it. Kindly. Mostly. Every roast ends with one real fix you can make today.
+          </p>
+        </div>
+        <br>
+        <div class="box" id="privacy">
+          <h2>Privacy stuff</h2>
+          <p style="font:14px/1.5 Arial,sans-serif;margin:0">
+            We remove <code>pinData</code>, node credentials, static data, and anything in your parameters that looks like a key,
+            token, or password. Still, don't paste a workflow you wouldn't show a coworker. Your workflow isn't stored by this page.
+          </p>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <hr class="rainbow">
+
+  <footer id="guestbook">
+    <div class="webring">
+      &laquo; <a href="#">prev</a> | <b>The Automation Webring</b> | <a href="#">random</a> | <a href="#">next</a> &raquo;
+    </div>
+    <div>
+      <a href="#">Sign my guestbook</a> | <a href="#">View my guestbook</a> | <a href="mailto:webmaster@example.com">Email the webmaster</a>
+    </div>
+    <div class="badges" aria-hidden="true">
+      <div class="badge" style="background:#004;color:#ff0">BEST VIEWED<br>800 x 600</div>
+      <div class="badge" style="background:#060;color:#fff">NETSCAPE<br>NOW</div>
+      <div class="badge" style="background:#ea4b71;color:#fff">POWERED BY<br>n8n</div>
+      <div class="badge" style="background:#333;color:#0f0">HTML 3.2<br>CERTIFIED*</div>
+    </div>
+    <p style="font-size:10px;color:#777">*not certified. &copy; 1998-2026 Workflow Roaster 3000. Not responsible for hurt feelings.</p>
+  </footer>
+</div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const CONFIG = {
+  // Your n8n production webhook URL. Leave empty to run in demo mode (local fake roast).
+  WEBHOOK_URL: "https://learn.app.n8n.cloud/webhook/workflow-roaster",
+  // Cloudflare Turnstile site key. Leave empty to skip the captcha.
+  TURNSTILE_SITEKEY: "",
+  // Max payload after sanitizing, in bytes.
+  MAX_BYTES: 200 * 1024,
+  // Request timeout in ms.
+  TIMEOUT_MS: 90000
+};
+/* ================================================== */
+
+const $ = (id) => document.getElementById(id);
+let turnstileToken = "";
+
+/* ---------- fake hit counter ---------- */
+(function counter() {
+  let n = 1337 + Math.floor(Math.random() * 5000);
+  try {
+    const stored = parseInt(localStorage.getItem("wr3k_hits") || "0", 10);
+    n = Math.max(n, stored) + 1;
+    localStorage.setItem("wr3k_hits", String(n));
+  } catch (e) {}
+  $("counter").textContent = String(n).padStart(7, "0");
+})();
+
+/* ---------- turnstile (optional) ---------- */
+if (CONFIG.TURNSTILE_SITEKEY) {
+  window.onTurnstileLoad = function () {
+    turnstile.render("#turnstile", {
+      sitekey: CONFIG.TURNSTILE_SITEKEY,
+      theme: "dark",
+      callback: (t) => { turnstileToken = t; },
+      "expired-callback": () => { turnstileToken = ""; }
+    });
+  };
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad";
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
+}
+
+/* ---------- file loading ---------- */
+$("fileInput").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { showError("That file is over 5MB. What did you build?"); return; }
+  const r = new FileReader();
+  r.onload = () => { $("wfInput").value = r.result; };
+  r.readAsText(f);
+});
+
+$("clearBtn").addEventListener("click", () => { $("wfInput").value = ""; $("fileInput").value = ""; hideError(); });
+$("againBtn").addEventListener("click", reset);
+$("copyBtn").addEventListener("click", copyRoast);
+$("roastBtn").addEventListener("click", roast);
+
+/* ---------- validation + sanitizing ---------- */
+const SECRET_KEY_NAMES = /^(authorization|api[-_]?key|x-api-key|token|access[-_]?token|refresh[-_]?token|secret|client[-_]?secret|password|passwd|bearer|private[-_]?key)$/i;
+const SECRET_VALUE_PATTERNS = [
+  /\bsk-[A-Za-z0-9_-]{16,}/g,             // OpenAI style
+  /\bBearer\s+[A-Za-z0-9._~+\/-]{12,}=*/gi,
+  /\bgh[pousr]_[A-Za-z0-9]{20,}/g,         // GitHub
+  /\bxox[abprs]-[A-Za-z0-9-]{10,}/g,       // Slack
+  /\bAKIA[0-9A-Z]{16}\b/g,                 // AWS
+  /\bAIza[0-9A-Za-z_-]{30,}/g,             // Google
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, // JWT
+  /\b[A-Za-z0-9_\-]{40,}\b/g               // long opaque strings
+];
+
+function scrub(value, keyName) {
+  if (typeof value === "string") {
+    if (keyName && SECRET_KEY_NAMES.test(keyName)) return "[REDACTED]";
+    let v = value;
+    for (const p of SECRET_VALUE_PATTERNS) v = v.replace(p, "[REDACTED]");
+    return v;
+  }
+  if (Array.isArray(value)) return value.map((x) => scrub(x));
+  if (value && typeof value === "object") {
+    // header/query param pairs like { name: "Authorization", value: "..." }
+    const nameField = typeof value.name === "string" ? value.name : null;
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "value" && nameField && SECRET_KEY_NAMES.test(nameField)) { out[k] = "[REDACTED]"; continue; }
+      out[k] = scrub(v, k);
+    }
+    return out;
+  }
+  return value;
+}
+
+function parseAndSanitize(raw) {
+  let wf;
+  try { wf = JSON.parse(raw); }
+  catch (e) { throw new Error("That's not valid JSON. The roast would write itself, but we need actual JSON."); }
+
+  if (!wf || !Array.isArray(wf.nodes) || typeof wf.connections !== "object") {
+    throw new Error("That JSON doesn't look like an n8n workflow (it needs \"nodes\" and \"connections\").");
+  }
+  if (wf.nodes.length === 0) throw new Error("Zero nodes. Bold minimalism, but nothing to roast.");
+
+  const clean = {
+    name: typeof wf.name === "string" ? wf.name : "",
+    nodes: wf.nodes.map((n) => {
+      const c = {
+        name: n.name, type: n.type, typeVersion: n.typeVersion,
+        position: n.position, parameters: scrub(n.parameters || {})
+      };
+      if (n.disabled) c.disabled = true;
+      if (n.notes) c.notes = scrub(String(n.notes));
+      if (n.continueOnFail || n.onError) c.onError = n.onError || "continueRegularOutput";
+      if (n.retryOnFail) c.retryOnFail = true;
+      return c;
+    }),
+    connections: wf.connections,
+    settings: wf.settings ? { errorWorkflow: wf.settings.errorWorkflow ? "[set]" : undefined } : {}
+  };
+  return clean;
+}
+
+/* ---------- stats (roast fodder) ---------- */
+function computeStats(wf) {
+  const nodes = wf.nodes;
+  const isSticky = (n) => /stickyNote/i.test(n.type || "");
+  const real = nodes.filter((n) => !isSticky(n));
+  const stickies = nodes.filter(isSticky);
+
+  const connected = new Set();
+  const adj = {};
+  for (const [from, outs] of Object.entries(wf.connections || {})) {
+    for (const branchType of Object.values(outs || {})) {
+      for (const branch of branchType || []) {
+        for (const link of branch || []) {
+          if (!link || !link.node) continue;
+          connected.add(from); connected.add(link.node);
+          (adj[from] = adj[from] || new Set()).add(link.node);
+        }
+      }
+    }
+  }
+
+  // longest chain (DAG-ish, cycle safe)
+  const memo = {}, visiting = new Set();
+  function depth(n) {
+    if (memo[n] !== undefined) return memo[n];
+    if (visiting.has(n)) return 0;
+    visiting.add(n);
+    let best = 0;
+    for (const m of adj[n] || []) best = Math.max(best, depth(m));
+    visiting.delete(n);
+    return (memo[n] = best + 1);
+  }
+  let longest = 0;
+  for (const n of real) longest = Math.max(longest, depth(n.name));
+
+  return {
+    totalNodes: real.length,
+    codeNodes: real.filter((n) => /\.(code|function|functionItem)$/i.test(n.type || "")).length,
+    defaultNames: real.filter((n) => /\d+$/.test(n.name || "")).length,
+    disabledNodes: real.filter((n) => n.disabled).length,
+    orphanNodes: real.filter((n) => !connected.has(n.name) && real.length > 1).length,
+    httpRequests: real.filter((n) => /httpRequest/i.test(n.type || "")).length,
+    ifNodes: real.filter((n) => /\.(if|switch)$/i.test(n.type || "")).length,
+    stickyNotes: stickies.length,
+    todoStickies: stickies.filter((n) => /todo|fix|later|hack|temp|don'?t touch/i.test(JSON.stringify(n.parameters || {}))).length,
+    longestChain: longest,
+    hasErrorHandling: !!(wf.settings && wf.settings.errorWorkflow) || real.some((n) => /errorTrigger/i.test(n.type || "") || n.onError || n.retryOnFail)
+  };
+}
+
+const STAT_LABELS = {
+  totalNodes: "Nodes", codeNodes: "Code nodes", defaultNames: "Default-ish names (Node7)",
+  disabledNodes: "Disabled nodes", orphanNodes: "Orphan nodes", httpRequests: "HTTP Requests",
+  ifNodes: "If / Switch", stickyNotes: "Sticky notes", todoStickies: "'Fix later' stickies",
+  longestChain: "Longest chain", hasErrorHandling: "Error handling"
+};
+
+/* ---------- loading messages ---------- */
+const LOADING_MSGS = [
+  "Counting your Code nodes... oh no",
+  "Reading node names like 'HTTP Request4'...",
+  "Looking for error handling... still looking...",
+  "Untangling the spaghetti...",
+  "Consulting the elders of automation...",
+  "Dialing up at 56k...",
+  "Asking the Merge node how it feels...",
+  "Pretending the sticky notes say something useful...",
+  "Warming up the roaster..."
+];
+let loadingTimer = null;
+function startLoading() {
+  $("formArea").style.display = "none";
+  $("result").style.display = "none";
+  $("loading").style.display = "block";
+  const bar = document.querySelector(".progress div");
+  bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
+  let i = Math.floor(Math.random() * LOADING_MSGS.length);
+  $("loadingMsg").textContent = LOADING_MSGS[i];
+  loadingTimer = setInterval(() => { i = (i + 1) % LOADING_MSGS.length; $("loadingMsg").textContent = LOADING_MSGS[i]; }, 2200);
+}
+function stopLoading() { clearInterval(loadingTimer); $("loading").style.display = "none"; }
+
+/* ---------- main ---------- */
+async function roast() {
+  hideError();
+  const raw = $("wfInput").value.trim();
+  if (!raw) { showError("Paste a workflow first. I can't roast thin air."); return; }
+
+  let wf, stats;
+  try { wf = parseAndSanitize(raw); stats = computeStats(wf); }
+  catch (e) { showError(e.message); return; }
+
+  const payload = JSON.stringify({ workflow: wf, stats, turnstileToken });
+  if (new Blob([payload]).size > CONFIG.MAX_BYTES) {
+    showError("After cleanup this workflow is still over " + Math.round(CONFIG.MAX_BYTES / 1024) + "KB. That's a roast in itself, but try a smaller one.");
+    return;
+  }
+  if (CONFIG.TURNSTILE_SITEKEY && !turnstileToken) { showError("Finish the human check first."); return; }
+
+  $("roastBtn").disabled = true;
+  startLoading();
+
+  try {
+    let data;
+    if (!CONFIG.WEBHOOK_URL) {
+      await new Promise((r) => setTimeout(r, 2500));
+      data = demoRoast(wf, stats);
+    } else {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
+      const res = await fetch(CONFIG.WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        signal: ctrl.signal
+      });
+      clearTimeout(t);
+      if (res.status === 429) throw new Error("The roaster is overheating (too many requests). Try again in a minute.");
+      if (!res.ok) throw new Error("The roaster jammed (HTTP " + res.status + "). Try again.");
+      const text = await res.text();
+      try { data = JSON.parse(text); } catch (e) { data = { roast: text }; }
+      if (Array.isArray(data)) data = data[0] || {};
+    }
+    stopLoading();
+    showResult(data, stats);
+  } catch (e) {
+    stopLoading();
+    $("formArea").style.display = "block";
+    showError(e.name === "AbortError" ? "The roaster took too long. Even it gave up on this one. Try again." : e.message);
+  } finally {
+    $("roastBtn").disabled = false;
+    if (CONFIG.TURNSTILE_SITEKEY && window.turnstile) { try { turnstile.reset("#turnstile"); } catch (e) {} turnstileToken = ""; }
+  }
+}
+
+function showResult(data, stats) {
+  const score = Math.max(0, Math.min(3000, parseInt(data.score, 10) || 0));
+  $("verdict").textContent = data.verdict || "";
+  $("roastText").textContent = data.roast || "The roaster was speechless. That's either very good or very bad.";
+  $("fixText").textContent = data.fix || "Rename your nodes. Future you will thank present you.";
+
+  const tbl = $("statsTable");
+  tbl.textContent = "";
+  for (const [k, label] of Object.entries(STAT_LABELS)) {
+    const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.textContent = label;
+    const b = document.createElement("td");
+    const v = stats[k];
+    b.textContent = typeof v === "boolean" ? (v ? "yes" : "NONE") : String(v);
+    tr.append(a, b); tbl.appendChild(tr);
+  }
+
+  $("result").style.display = "block";
+  animateScore(score);
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function animateScore(target) {
+  const el = $("scoreVal");
+  const start = performance.now(), dur = 1200;
+  function step(now) {
+    const p = Math.min(1, (now - start) / dur);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function reset() {
+  $("result").style.display = "none";
+  $("formArea").style.display = "block";
+  $("wfInput").value = ""; $("fileInput").value = "";
+  $("roaster").scrollIntoView({ behavior: "smooth" });
+}
+
+function copyRoast() {
+  const txt = "Workflow Roaster 3000 gave my workflow a Spaghetti Index of " + $("scoreVal").textContent + "/3000\n\n" +
+    $("roastText").textContent + "\n\nThe fix: " + $("fixText").textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    $("copyBtn").textContent = "Copied";
+    setTimeout(() => { $("copyBtn").textContent = "Copy roast"; }, 1500);
+  }).catch(() => {});
+}
+
+function showError(msg) { const e = $("error"); e.textContent = "ERROR: " + msg; e.style.display = "block"; }
+function hideError() { $("error").style.display = "none"; }
+
+/* ---------- demo mode (no webhook configured) ---------- */
+function demoRoast(wf, s) {
+  // ordered worst first; we keep the top two
+  const hits = [];
+  if (s.codeNodes > 2) hits.push(s.codeNodes + " Code nodes? You didn't build a workflow, you built a JavaScript file with extra steps.");
+  else if (s.codeNodes > 0) hits.push("A Code node. I'm sure Edit Fields was busy that day.");
+  if (!s.hasErrorHandling) hits.push("Zero error handling, so every API call is on the honor system.");
+  if (s.totalNodes >= 40) hits.push(s.totalNodes + " nodes. This isn't a workflow, it's a city map.");
+  if (s.totalNodes <= 3) hits.push(s.totalNodes + " node" + (s.totalNodes === 1 ? "" : "s") + ". This isn't a workflow, it's a sneeze.");
+  if (s.defaultNames > 0) hits.push(s.defaultNames + " nodes still wearing their factory names, like kids called Child1 and Child2.");
+  if (s.longestChain > 12) hits.push("A " + s.longestChain + "-node straight line. That's not a workflow, that's a conga line.");
+  if (s.orphanNodes > 0) hits.push(s.orphanNodes + " node(s) connected to nothing. Emotionally relatable, technically useless.");
+  if (s.todoStickies > 0) hits.push("Your sticky note says 'fix later'. Later has arrived.");
+  if (s.disabledNodes > 0) hits.push(s.disabledNodes + " disabled node(s) kept around like exes, just in case.");
+  if (hits.length === 0) hits.push("Clean, named, error handled. Suspiciously tidy. Who did you pay?");
+  const lines = [hits.slice(0, 2).join(" ")];
+
+  let fix = "Rename every node to say what it does. 'Get open invoices' beats 'HTTP Request3' every single time.";
+  if (!s.hasErrorHandling) fix = "Set an error workflow in Workflow Settings so failures alert you instead of failing quietly.";
+  else if (s.codeNodes > 2) fix = "Check whether Edit Fields, If, or Merge can replace a few of those Code nodes. Easier to read, easier to hand off.";
+
+  const score = Math.min(3000, Math.round(
+    s.totalNodes * 25 + s.codeNodes * 220 + s.defaultNames * 90 + s.orphanNodes * 150 +
+    s.disabledNodes * 80 + s.todoStickies * 200 + (s.hasErrorHandling ? 0 : 400) + Math.max(0, s.longestChain - 8) * 40
+  ));
+  const verdict = score > 2200 ? "CERTIFIED SPAGHETTI" : score > 1400 ? "Al dente chaos" : score > 700 ? "Mildly crispy" : "Suspiciously tidy";
+
+  return { score, verdict, roast: lines[0] + "\n\n(Demo mode: no webhook configured yet.)", fix };
+}
+</script>
+</body>
+</html>
